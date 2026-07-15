@@ -1,0 +1,11 @@
+index/
+*.faiss
+data/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+.cursor/
+agent-tools/
