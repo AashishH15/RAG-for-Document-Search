@@ -14,10 +14,11 @@ _REWRITE_PROMPT = (
 )
 
 
-def basic_retrieve(store, question, k=config.TOP_K, embedder=None):
+def basic_retrieve(store, question, k=config.TOP_K, embedder=None, min_chunk_len=50):
     embedder = embedder or Embeddings()
     vec = embedder.embed(question)
-    return store.search(vec, k=k)
+    results = store.search(vec, k=k * 6)
+    return [(chunk, dist) for chunk, dist in results if len(chunk.text) >= min_chunk_len][:k]
 
 
 def _rewrite_queries(question, model, n=3):

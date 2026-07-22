@@ -16,6 +16,25 @@ class Chunk:
     metadata: dict = field(default_factory=dict)
 
 
+def _clean_pdf_text(text):
+    """Clean common PDF text extraction artifacts."""
+    import re
+    # Collapse single newlines (keep paragraph breaks)
+    text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
+    # Fix spaced-out uppercase headings like "C O N S T I T U T I O N"
+    text = re.sub(r"\b([A-Z](?: [A-Z]){2,})\b", lambda m: m.group(0).replace(" ", ""), text)
+    # Fix "SECTION. 5." or "Article.  I V." style headings (case-insensitive)
+    text = re.sub(
+        r"\b(article|section|amendment)[.\s]+([ivxlcdm]+|[0-9]+)[.\s]",
+        r"\1 \2 ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    # Collapse multiple spaces
+    text = re.sub(r" {2,}", " ", text)
+    return text
+
+
 def load_document(path):
     ext = os.path.splitext(path)[1].lower()
     if ext == ".txt" or ext == ".md":
@@ -25,7 +44,8 @@ def load_document(path):
         from pypdf import PdfReader
 
         reader = PdfReader(path)
-        return "\n".join(page.extract_text() or "" for page in reader.pages)
+        raw = "\n".join(page.extract_text() or "" for page in reader.pages)
+        return _clean_pdf_text(raw)
     if ext == ".docx":
         from docx import Document
 
