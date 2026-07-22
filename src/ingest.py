@@ -62,9 +62,11 @@ def recursive_split(text, chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHU
     return chunks
 
 
-def _split(text, chunk_size):
+def _split(text, chunk_size, _depth=0):
     if len(text) <= chunk_size:
         return [text]
+    if _depth > 20:
+        return [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
 
     for sep in ["\n\n", "\n", ". ", " "]:
         if sep in text:
@@ -74,7 +76,7 @@ def _split(text, chunk_size):
             out = []
             for p in parts:
                 if len(p) > chunk_size:
-                    out.extend(_split(p, chunk_size))
+                    out.extend(_split(p, chunk_size, _depth + 1))
                 else:
                     out.append(p)
             return out
